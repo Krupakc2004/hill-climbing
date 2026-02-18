@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hill Climb Racing - HTML5</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for premium look -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-screen"
+        style="position:fixed;top:0;left:0;width:100%;height:100%;background:#2c3e50;display:flex;justify-content:center;align-items:center;z-index:9999;color:white;font-family:sans-serif;">
+        <div style="text-align:center;">
+            <h1>HILL CLIMB RACING</h1>
+            <p>Loading Game Assets...</p>
+            <div id="error-msg" style="color:#e74c3c;margin-top:20px;display:none;">Something went wrong. Please check
+                the console (F12).</div>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <!-- Canvas Background Parallax Layers could go here, or handled in JS -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- UI Overlays -->
+        <div id="ui-overlay">
+            <!-- Main Menu -->
+            <div id="main-menu" class="menu-screen">
+                <h1 class="game-title">HILL CLIMB <span class="accent">RACING</span></h1>
+                <div class="menu-buttons">
+                    <button id="play-btn" class="primary-btn">PLAY</button>
+                    <button id="garage-btn" class="secondary-btn">GARAGE</button>
+                    <button id="settings-btn" class="secondary-btn">SETTINGS</button>
+                </div>
+                <div class="high-score">High Score: <span id="menu-high-score">0</span>m</div>
+            </div>
+
+            <!-- Garage Screen -->
+            <div id="garage-screen" class="menu-screen hidden">
+                <h2>GARAGE</h2>
+                <div class="car-selection-container">
+                    <div id="car-preview">
+                        <canvas id="garage-car-canvas"></canvas>
+                    </div>
+                    <div class="car-stats">
+                        <h3 id="car-name">JEEP</h3>
+                        <div class="stat-row"><span>Speed</span>
+                            <div class="bar-bg">
+                                <div id="stat-speed" class="bar-fill"></div>
+                            </div>
+                        </div>
+                        <div class="stat-row"><span>Suspension</span>
+                            <div class="bar-bg">
+                                <div id="stat-suspension" class="bar-fill"></div>
+                            </div>
+                        </div>
+                        <div class="stat-row"><span>Fuel</span>
+                            <div class="bar-bg">
+                                <div id="stat-fuel" class="bar-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="car-nav">
+                    <button id="prev-car" class="nav-btn">&larr;</button>
+                    <button id="select-car" class="primary-btn">SELECT</button>
+                    <button id="next-car" class="nav-btn">&rarr;</button>
+                </div>
+                <div class="menu-actions">
+                    <button id="garage-back" class="text-btn">BACK</button>
+                    <button id="garage-play" class="primary-btn"
+                        style="margin-left: 10px; width: auto; padding: 10px 30px;">RUN GAME</button>
+                </div>
+            </div>
+
+            <!-- Settings Screen -->
+            <div id="settings-screen" class="menu-screen hidden">
+                <h2>SETTINGS</h2>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label>Sound</label>
+                        <button id="sound-toggle" class="toggle-btn on">ON</button>
+                    </div>
+                    <div class="setting-item">
+                        <label>Moon Mode</label>
+                        <button id="ag-toggle" class="toggle-btn off">OFF</button>
+                    </div>
+                    <div class="setting-item">
+                        <label>Map / Theme</label>
+                        <select id="theme-select">
+                            <option value="grassland">Grassland</option>
+                            <option value="mountain">Mountain Peaks</option>
+                            <option value="desert">Desert Dunes</option>
+                            <option value="snow">Arctic Snow</option>
+                            <option value="volcano">Volcano Path</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>Difficulty</label>
+                        <select id="difficulty-select">
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>Music Volume</label>
+                        <input type="range" id="volume-slider" min="0" max="100" value="50">
+                    </div>
+                </div>
+                <div class="menu-actions">
+                    <button id="settings-back" class="text-btn">BACK</button>
+                    <button id="settings-play" class="primary-btn"
+                        style="margin-left: 10px; width: auto; padding: 10px 30px;">RUN GAME</button>
+                </div>
+            </div>
+
+            <!-- HUD (Heads Up Display) -->
+            <div id="hud" class="hidden">
+                <div class="hud-top">
+                    <div class="hud-score">
+                        <div class="score-label">DISTANCE</div>
+                        <div id="current-distance">0m</div>
+                    </div>
+                    <div class="hud-coins">
+                        <span class="coin-icon">🪙</span>
+                        <span id="coin-count">0</span>
+                    </div>
+                </div>
+                <div class="hud-bottom">
+                    <div class="fuel-container">
+                        <div class="fuel-label">FUEL</div>
+                        <div class="fuel-bar-bg">
+                            <div id="fuel-fill" class="fuel-bar-fill"></div>
+                        </div>
+                    </div>
+                    <div id="pause-btn" class="icon-btn">⏸</div>
+                </div>
+            </div>
+
+            <!-- Mobile Controls -->
+            <div id="mobile-controls" class="hidden">
+                <div id="brake-btn" class="mobile-btn">BRAKE</div>
+                <div id="gas-btn" class="mobile-btn">DRIVE</div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="game-over" class="menu-screen hidden">
+                <h2 id="crash-title">CRASHED!</h2>
+                <div class="final-stats">
+                    <p>Distance: <span id="final-distance">0</span>m</p>
+                    <p>Coins: <span id="final-coins">0</span></p>
+                </div>
+                <button id="restart-btn" class="primary-btn">RESTART</button>
+                <button id="menu-btn" class="secondary-btn">MAIN MENU</button>
+            </div>
+
+            <!-- Pause Screen -->
+            <div id="pause-screen" class="menu-screen hidden">
+                <h2>PAUSED</h2>
+                <button id="resume-btn" class="primary-btn">RESUME</button>
+                <button id="pause-restart-btn" class="secondary-btn">RESTART</button>
+                <button id="pause-menu-btn" class="secondary-btn">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Emergency error catch
+        window.onerror = function (msg, url, line) {
+            document.getElementById('error-msg').style.display = 'block';
+            document.getElementById('error-msg').textContent = "Error: " + msg + " (Line " + line + ")";
+        };
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loading = document.getElementById('loading-screen');
+                if (loading) loading.style.display = 'none';
+            }, 1000);
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
